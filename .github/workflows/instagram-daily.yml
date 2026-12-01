@@ -2,8 +2,9 @@ name: Instagram daily
 
 on:
   schedule:
-    # 07:00 UTC = 09:00 en España (CEST) / 08:00 (CET)
-    - cron: '0 7 * * *'
+    # ~05:17 UTC = 07:17 en España (CEST) / 06:17 (CET). Minuto suelto: los crons en punto
+    # se retrasaban horas ('0 7' llegaba entre las 15:54 y las 19:52 UTC).
+    - cron: '17 5 * * *'
   workflow_dispatch:
     inputs:
       date:

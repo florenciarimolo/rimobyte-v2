@@ -2,8 +2,9 @@ name: Blog draft PR
 
 on:
   schedule:
-    # Todos los días 08:00 UTC — crea borrador si scheduledDate <= hoy
-    - cron: '0 8 * * *'
+    # Todos los días ~06:41 UTC — crea borrador si scheduledDate <= hoy. Minuto suelto para
+    # que GitHub no lo retrase horas.
+    - cron: '41 6 * * *'
   workflow_dispatch:
     inputs:
       force:

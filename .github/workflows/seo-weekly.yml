@@ -2,8 +2,9 @@ name: SEO weekly report
 
 on:
   schedule:
-    # Lunes 09:00 UTC — 1 h después del blog draft
-    - cron: '0 9 * * 1'
+    # Lunes ~06:23 UTC. Minuto suelto a propósito: los crons en punto se retrasan horas
+    # (con '0 9' llegaba a las 21:42 UTC). Va antes del blog draft; no dependen entre sí.
+    - cron: '23 6 * * 1'
   workflow_dispatch:
 
 permissions:

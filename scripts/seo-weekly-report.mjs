@@ -54,6 +54,10 @@ const MONEY_PATH_PREFIXES = [
 const SPIKE_MIN_IMPRESSIONS = 10;
 /** Si no había datos previos, exige más volumen para no marcar “pico” por ruido. */
 const SPIKE_MIN_IMPRESSIONS_NEW = 20;
+/** Más allá de la página 2 las impresiones no traen clics: un “pico” ahí no es accionable. */
+const SPIKE_MAX_POSITION = 20;
+/** Volumen mínimo (28 días) para tratar una consulta como oportunidad. */
+const OPPORTUNITY_MIN_IMPRESSIONS = 10;
 const CLICK_DROP_MIN_PREV_CLICKS = 3;
 const LOW_CTR_THRESHOLD = 0.03;
 const WEB_PARA_LOW_CTR = 0.02;
@@ -188,6 +192,18 @@ function isSectorLanding(pageUrl) {
 
 function isBlogPost(pageUrl) {
   return /^\/blog\/[^/]+\/$/.test(pathFromPageUrl(pageUrl));
+}
+
+/** `ctaLink` del frontmatter del post; `null` si no es un post o no se puede leer. */
+function blogCtaLink(pageUrl) {
+  const slug = pathFromPageUrl(pageUrl).match(/^\/blog\/([^/]+)\/$/)?.[1];
+  if (!slug) return null;
+  try {
+    const raw = readFileSync(path.join(root, 'src/content/blog', `${slug}.md`), 'utf8');
+    return raw.match(/^ctaLink:\s*"([^"]*)"\s*$/m)?.[1] ?? '';
+  } catch {
+    return null;
+  }
 }
 
 function mapUrlToCode(pageUrl) {
@@ -453,15 +469,9 @@ function buildRecommendations(ctx) {
         detail: `Impresiones ${formatPct(spike.impChange)}. Revisar consultas que impulsan la URL y alinear CTA/copy.`,
         file: mapUrlToCode(spike.page),
       });
-    } else {
-      recs.push({
-        priority: 'Media',
-        path: pathFromPageUrl(spike.page),
-        title: `Pico de impresiones en ${pathFromPageUrl(spike.page)}`,
-        detail: `Impresiones ${formatPct(spike.impChange)}. Valorar si merece CTA hacia money page.`,
-        file: mapUrlToCode(spike.page),
-      });
     }
+    // Picos en blog/proyectos: solo informativos (sección «Páginas en pico»). Que el post
+    // tenga CTA a una página de servicio se comprueba abajo, leyendo su frontmatter.
   }
 
   for (const page of ctx.topPages) {
@@ -490,15 +500,19 @@ function buildRecommendations(ctx) {
       });
     }
 
-    // Blog atrayendo tráfico: verificar CTA hacia money page
+    // Blog con tráfico: solo si su CTA no lleva a una página de servicio. El title/description
+    // del post no se toca por tener impresiones; eso lo deciden las alertas de CTR.
     if (isBlogPost(page.page) && page.impressions >= 5) {
-      recs.push({
-        priority: 'Media',
-        path: pathFromPageUrl(page.page),
-        title: `Blog con tráfico: verificar CTA en ${pathFromPageUrl(page.page)}`,
-        detail: `${page.impressions} imp. Comprobar frontmatter title/description y que ctaLink apunte a money page (/desarrollo-web-wordpress/, /contacto/, /web-para-*).`,
-        file: mapUrlToCode(page.page),
-      });
+      const cta = blogCtaLink(page.page);
+      if (cta !== null && !isMoneyPage(`${SITE_ORIGIN}${cta || '/__sin-cta__/'}`)) {
+        recs.push({
+          priority: 'Media',
+          path: pathFromPageUrl(page.page),
+          title: `Blog con tráfico sin CTA a un servicio: ${pathFromPageUrl(page.page)}`,
+          detail: `${page.impressions} imp. ctaLink actual: «${cta || 'vacío'}». Apúntalo a la página de servicio que encaje con el tema (/desarrollo-web-wordpress/, /servicios/*, /web-para-*, /contacto/). No cambies title ni description.`,
+          file: mapUrlToCode(page.page),
+        });
+      }
     }
   }
 
@@ -512,7 +526,7 @@ function buildRecommendations(ctx) {
         : covered
           ? `Consulta ya cubierta: «${q.query}» (pos. ${formatPos(q.position)})`
           : `Oportunidad comercial: «${q.query}» (pos. ${formatPos(q.position)})`,
-      detail: opportunityDetail(q, covered),
+      detail: `${opportunityDetail(q, covered)}${rankingPageNote(q)}`,
       file: covered?.post ? `content/blog-calendar.json (${covered.post.slug})` : 'content/blog-calendar.json',
     });
   }
@@ -527,7 +541,7 @@ function buildRecommendations(ctx) {
           title: covered.generic
             ? `Top 3 genérica, sin post nuevo: «${q.query}»`
             : `Top 3 ya cubierta: «${q.query}»`,
-          detail: opportunityDetail(q, covered),
+          detail: `${opportunityDetail(q, covered)}${rankingPageNote(q)}`,
           file: covered.post ? `content/blog-calendar.json (${covered.post.slug})` : 'content/blog-calendar.json',
         });
       } else {
@@ -535,8 +549,8 @@ function buildRecommendations(ctx) {
           priority: 'Media',
           path: `query:${q.query}`,
           title: `Top 3 sin clics: «${q.query}»`,
-          detail: 'Title/H1 probablemente no coincide con la búsqueda. Ajustar el snippet de la página que ya rankea. No crees un post nuevo.',
-          file: 'revisar página que rankea para esa query',
+          detail: `Title/H1 probablemente no coincide con la búsqueda. Ajustar el snippet de la página que ya rankea. No crees un post nuevo.${rankingPageNote(q)}`,
+          file: q.page ? mapUrlToCode(q.page) : 'revisar página que rankea para esa query',
         });
       }
     }
@@ -565,24 +579,19 @@ function buildRecommendations(ctx) {
     }
   }
 
-  // Deduplicar: mismo path + misma prioridad → quedarse con el primero (más específico suele ir antes)
-  const seen = new Set();
-  const filtered = recs.filter((r) => {
-    const key = `${r.priority}|${r.path}|${r.title}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    // Evitar spam: si ya hay Alta para el mismo path, omitir Media de “blog CTA” / sector duplicado
-    if (r.priority === 'Media') {
-      const hasAlta = recs.some(
-        (o) => o.priority === 'Alta' && o.path === r.path && o !== r,
-      );
-      if (hasAlta && (r.title.startsWith('Blog con tráfico') || r.title.startsWith('Landing sectorial'))) {
-        return false;
-      }
-    }
-    return true;
-  });
-  return applyMetaCooldown(filtered);
+  // Una sola recomendación por URL o consulta: la de mayor prioridad (a igual prioridad, la
+  // primera, que suele ser la más específica). Así el PR automático no toca dos veces lo mismo.
+  const bestByPath = new Map();
+  for (const r of recs) {
+    const prev = bestByPath.get(r.path);
+    if (!prev || priorityOrder(r.priority) < priorityOrder(prev.priority)) bestByPath.set(r.path, r);
+  }
+  return applyMetaCooldown(recs.filter((r) => bestByPath.get(r.path) === r));
+}
+
+/** Página que de verdad rankea para la consulta (dato de Search Console, no del calendario). */
+function rankingPageNote(q) {
+  return q.page ? ` Rankea: ${pathFromPageUrl(q.page)} (\`${mapUrlToCode(q.page)}\`).` : '';
 }
 
 function priorityOrder(p) {
@@ -832,11 +841,11 @@ function buildMarkdown(report) {
     lines.push('_Sin consultas comerciales filtradas esta semana._');
     lines.push('');
   } else {
-    lines.push('| Consulta | Imp | Clics | CTR | Pos | Cobertura |');
-    lines.push('|----------|-----|-------|-----|-----|-----------|');
+    lines.push('| Consulta | Imp | Clics | CTR | Pos | Rankea | Cobertura |');
+    lines.push('|----------|-----|-------|-----|-----|--------|-----------|');
     for (const q of topCommercial) {
       lines.push(
-        `| ${q.query.replace(/\|/g, '\\|')} | ${q.impressions} | ${q.clicks} | ${formatCtr(q.ctr)} | ${formatPos(q.position)} | ${coverageLabel(q.query)} |`,
+        `| ${q.query.replace(/\|/g, '\\|')} | ${q.impressions} | ${q.clicks} | ${formatCtr(q.ctr)} | ${formatPos(q.position)} | ${q.page ? pathFromPageUrl(q.page) : '—'} | ${coverageLabel(q.query)} |`,
       );
     }
     lines.push('');
@@ -861,7 +870,7 @@ function buildMarkdown(report) {
   } else {
     for (const o of opportunities) {
       lines.push(
-        `- «${o.query}» — pos ${formatPos(o.position)}, ${o.impressions} imp, ${o.clicks} clics — ${coverageLabel(o.query)}`,
+        `- «${o.query}» — pos ${formatPos(o.position)}, ${o.impressions} imp, ${o.clicks} clics${o.page ? ` — rankea ${pathFromPageUrl(o.page)}` : ''} — ${coverageLabel(o.query)}`,
       );
     }
     lines.push('');
@@ -1000,6 +1009,21 @@ async function sendEmail({ reportDate, markdown, githubUrl, subjectExtra = '' })
   const kpiMatch = markdown.match(/\*\*Periodo actual:\*\* (.+)/);
   const period = kpiMatch?.[1] ?? reportDate;
 
+  // En CI el informe se genera en un paso y se envía en otro (--email-only): el resumen
+  // sale del propio Markdown para que el email traiga KPIs y acciones, no solo el enlace.
+  const kpiItems = markdown
+    .split('\n')
+    .filter((line) => /^\| (Clics|Impresiones|CTR|Posición media) \|/.test(line))
+    .map((line) => {
+      const [name, current, previous] = line.split('|').slice(1, 4).map((cell) => cell.trim());
+      return `<li>${escapeHtml(name)}: <strong>${escapeHtml(current)}</strong> (antes ${escapeHtml(previous)})</li>`;
+    })
+    .join('');
+  const actionItems = [...markdown.matchAll(/^### \[(Alta|Media)\] (.+)$/gm)]
+    .slice(0, 5)
+    .map(([, priority, title]) => `<li><strong>[${priority}]</strong> ${escapeHtml(title)}</li>`)
+    .join('');
+
   const resend = new Resend(apiKey);
   const filename = `seo-${reportDate}.md`;
   const result = await resend.emails.send({
@@ -1010,6 +1034,9 @@ async function sendEmail({ reportDate, markdown, githubUrl, subjectExtra = '' })
       <h2 style="font-family:sans-serif">Informe SEO semanal — ${escapeHtml(reportDate)}</h2>
       <p style="font-family:sans-serif;color:#444">Objetivo: más leads de webs WordPress.</p>
       <p style="font-family:sans-serif">Periodo: ${escapeHtml(period)}</p>
+      ${kpiItems ? `<ul style="font-family:sans-serif">${kpiItems}</ul>` : ''}
+      <h3 style="font-family:sans-serif">Acciones</h3>
+      <ol style="font-family:sans-serif">${actionItems || '<li>Sin acciones esta semana</li>'}</ol>
       <p style="font-family:sans-serif">El detalle completo va en el adjunto Markdown y en GitHub.</p>
       <p style="font-family:sans-serif"><a href="${escapeHtml(githubUrl)}">Ver informe en GitHub</a></p>
     `,
@@ -1156,21 +1183,34 @@ async function main() {
 
   const searchconsole = await getSearchConsole();
 
-  const [totalsCurrent, totalsPrevious, queryRows, pageRows, prevPageRows] =
+  const [totalsCurrent, totalsPrevious, queryRows, pageRows, prevPageRows, queryPageRows] =
     await Promise.all([
       gscTotals(searchconsole, siteUrl, ranges.current),
       gscTotals(searchconsole, siteUrl, ranges.previous),
       gscQuery(searchconsole, siteUrl, ranges.current, ['query'], 50),
       gscQuery(searchconsole, siteUrl, ranges.current, ['page'], 100),
       gscQuery(searchconsole, siteUrl, ranges.previous, ['page'], 100),
+      gscQuery(searchconsole, siteUrl, ranges.current, ['query', 'page'], 500),
     ]);
 
   const prevPages = rowsToPageMap(prevPageRows);
+
+  // Consulta → URL con más impresiones para esa consulta.
+  const rankingPage = new Map();
+  for (const r of queryPageRows) {
+    const [query, page] = r.keys ?? [];
+    if (!query || !page) continue;
+    const prev = rankingPage.get(query);
+    if (!prev || (r.impressions ?? 0) > prev.impressions) {
+      rankingPage.set(query, { page, impressions: r.impressions ?? 0 });
+    }
+  }
 
   const cleanQueries = queryRows
     .filter((r) => !isNoiseQuery(r.keys?.[0]))
     .map((r) => ({
       query: r.keys[0],
+      page: rankingPage.get(r.keys[0])?.page ?? null,
       clicks: r.clicks ?? 0,
       impressions: r.impressions ?? 0,
       ctr: r.ctr ?? 0,
@@ -1199,6 +1239,7 @@ async function main() {
     if (!page) continue;
     const impressions = r.impressions ?? 0;
     if (impressions < SPIKE_MIN_IMPRESSIONS) continue;
+    if ((r.position ?? 0) > SPIKE_MAX_POSITION) continue;
     const prev = prevPages.get(pageKey(page));
     const prevImp = prev?.impressions ?? 0;
     // Evitar falsos picos: página nueva en el top necesita más volumen
@@ -1238,7 +1279,7 @@ async function main() {
         isCommercialQuery(q.query) &&
         q.position >= 4 &&
         q.position <= 15 &&
-        q.impressions >= 5,
+        q.impressions >= OPPORTUNITY_MIN_IMPRESSIONS,
     )
     .sort((a, b) => b.impressions - a.impressions)
     .slice(0, 10);

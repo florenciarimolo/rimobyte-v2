@@ -180,7 +180,7 @@ Calendario en [`content/blog-calendar.json`](../content/blog-calendar.json). Scr
 
 ### Cuándo usarlos
 
-- **Automático:** GitHub Actions [`blog-draft-pr.yml`](../.github/workflows/blog-draft-pr.yml) — **cada día** a las 08:00 UTC comprueba si hay un post con `scheduledDate` ≤ hoy. Si ya existe un PR abierto para ese slug, envía **recordatorio por email** (máx. uno al día) en lugar de duplicar el borrador. Si el post cubre el mismo tema que otro artículo, o no nombra un tema distinto, lo marca `skipped`, avisa una vez y sigue con el siguiente pendiente.
+- **Automático:** GitHub Actions [`blog-draft-pr.yml`](../.github/workflows/blog-draft-pr.yml) — **cada día** hacia las 06:41 UTC comprueba si hay un post con `scheduledDate` ≤ hoy. Si ya existe un PR abierto para ese slug, envía **recordatorio por email** (máx. uno al día) en lugar de duplicar el borrador. Si el post cubre el mismo tema que otro artículo, o no nombra un tema distinto, lo marca `skipped`, avisa una vez y sigue con el siguiente pendiente.
 - **Manual:** `pnpm blog:draft` (misma lógica; requiere `gh` para crear el PR).
 - **Tras merge del PR:** `pnpm blog:mark-published -- --slug=nombre-del-post` en `main`.
 
@@ -236,7 +236,7 @@ Para **reenviar** el aviso de un PR ya abierto: Actions → *Blog PR preview not
 **Workflow:** [`.github/workflows/instagram-daily.yml`](../.github/workflows/instagram-daily.yml)  
 **Calendario:** [`content/instagram-queue.json`](../content/instagram-queue.json)
 
-Cada día a las 07:00 UTC (09:00 en España con horario de verano) mira si hoy toca publicar (lunes, miércoles o viernes). Si el diseño ya tiene enlace de Canva, envía ese enlace y el caption. Si no lo tiene, lo crea y después envía el email. Los días sin publicación no escriben.
+Cada día hacia las 05:17 UTC (07:17 en España con horario de verano; GitHub puede retrasarlo un poco) mira si hoy toca publicar (lunes, miércoles o viernes). Si el diseño ya tiene enlace de Canva, envía ese enlace y el caption. Si no lo tiene, lo crea y después envía el email. Los días sin publicación no escriben.
 
 | Comando | Efecto |
 |---------|--------|
@@ -262,7 +262,7 @@ Detectar oportunidades de **captación de clientes** (visibilidad comercial, CTR
 
 ### Cuándo ejecutarlo
 
-- Automático: lunes 09:00 UTC (GitHub Actions).
+- Automático: lunes ~06:23 UTC (GitHub Actions; minuto suelto para que GitHub no lo retrase horas).
 - Manual: tras configurar secrets, o en local para probar.
 
 ### Flags
@@ -297,6 +297,16 @@ Detectar oportunidades de **captación de clientes** (visibilidad comercial, CTR
 ### Pausa de snippets (28 días)
 
 Si `title`, `description` o `ctaLink` de una URL se mergeó hace menos de 28 días, el informe baja esa recomendación a **Observación** y no pide otro rewrite. La automatización solo debe ejecutar prioridad Alta y Media. Así Search Console tiene tiempo de recrawlear antes de volver a tocar el mismo snippet. Las recomendaciones de otra URL, un post nuevo o rendimiento siguen accionables.
+
+### Filtros contra el ruido
+
+Con pocas impresiones, casi cualquier variación parece un cambio. El informe solo propone acciones cuando hay algo que hacer:
+
+- **Picos de impresiones:** solo cuentan en páginas en posición ≤ 20. En blog y proyectos se listan, pero no generan recomendación.
+- **Blog con tráfico:** solo genera recomendación si el `ctaLink` del post no lleva a una página de servicio. Nunca pide reescribir el title ni la description por tener impresiones.
+- **Oportunidades:** consultas comerciales en posición 4–15 con ≥ 10 impresiones en 28 días.
+- **Una recomendación por URL o consulta:** la de mayor prioridad.
+- **«Rankea»:** cada consulta muestra la URL que de verdad le da Search Console, no la que supone el calendario del blog.
 
 ### Cursor Automation (fase 2)
 

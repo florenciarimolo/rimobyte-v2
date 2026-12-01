@@ -88,10 +88,15 @@ function templateFor(queue, isoDate) {
   );
   if (days < 0) return null;
   const cycleWeek = Math.floor(days / 7) % 4;
-  const template = queue.posts.find(
-    (post) => post.cycleWeek === cycleWeek && post.slot === slot,
-  );
-  if (!template?.brief) return null;
+  // La plantilla más reciente de ese hueco que tenga brief. Las primeras entradas del
+  // calendario (semana 0, sep. 2026) no lo tienen: si se cogía la primera, ese día no
+  // salía post y el workflow terminaba en verde sin avisar.
+  const template = queue.posts
+    .filter((post) => post.cycleWeek === cycleWeek && post.slot === slot && post.brief)
+    .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  if (!template) {
+    throw new Error(`No hay plantilla con brief para ${slot} de la semana ${cycleWeek} del ciclo.`);
+  }
   return {
     ...template,
     date: isoDate,
@@ -236,7 +241,7 @@ async function sendEmail(post, { designError = '' } = {}) {
       </p>
       <p style="font-family:sans-serif;color:#666;font-size:0.9rem">Exporta en PNG y súbelo a instagram.com/rimobyte. El texto de abajo es el caption.</p>`
     : `<p style="font-family:sans-serif;color:#8a1c4a">Canva no ha creado el diseño: ${escapeHtml(designError)}</p>
-      <p style="font-family:sans-serif;color:#666;font-size:0.9rem">El caption ya lo puedes publicar. El diseño se reintentará en la siguiente ejecución.</p>`;
+      <p style="font-family:sans-serif;color:#666;font-size:0.9rem">El caption ya lo puedes publicar. El diseño no se reintenta solo: créalo a mano o con tu automatización y guarda el enlace en canvaUrl.</p>`;
   const result = await resend.emails.send({
     from: 'RimoByte <no-reply@rimobyte.com>',
     to,
@@ -297,6 +302,10 @@ async function main() {
     } catch (error) {
       designError = error.message;
       console.error(designError);
+      // Aviso visible en el resumen del workflow; el caption se envía igual.
+      if (process.env.GITHUB_ACTIONS) {
+        console.log(`::warning title=Canva sin diseño (${today})::${designError.replace(/\r?\n/g, ' ')}`);
+      }
     }
   }
 

@@ -195,8 +195,9 @@ export function mergePosts(calendarPosts, markdownPosts) {
   for (const post of markdownPosts) bySlug.set(post.slug, { ...post });
   for (const post of calendarPosts) {
     const prev = bySlug.get(post.slug) ?? {};
-    const titles = [post.title, prev.title].filter(Boolean);
-    const descriptions = [post.description, prev.description].filter(Boolean);
+    // Set: si calendario y markdown coinciden, el título no sale repetido («X · X»).
+    const titles = [...new Set([post.title, prev.title].filter(Boolean))];
+    const descriptions = [...new Set([post.description, prev.description].filter(Boolean))];
     const keywords = [...(prev.keywords ?? []), ...(post.keywords ?? [])];
     bySlug.set(post.slug, {
       ...prev,
