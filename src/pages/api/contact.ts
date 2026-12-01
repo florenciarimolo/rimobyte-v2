@@ -19,6 +19,9 @@ const LIMITS = {
   mensaje: 4000,
   /** slug corto de página de origen */
   origin: 80,
+  /** atribución de la sesión (src/scripts/attribution.ts) */
+  fuente: 120,
+  entrada: 120,
 } as const;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -37,6 +40,11 @@ function asTrimmedString(value: unknown, maxLength: number): string | null {
   const trimmed = value.trim();
   if (!trimmed || trimmed.length > maxLength) return null;
   return trimmed;
+}
+
+/** Campo opcional que no debe bloquear el envío: si no vale, se descarta. */
+function optionalString(value: unknown, maxLength: number): string {
+  return asTrimmedString(value, maxLength) ?? '';
 }
 
 function jsonError(message: string, status: number) {
@@ -62,6 +70,9 @@ export const POST: APIRoute = async ({ request }) => {
       originRaw == null || originRaw === ''
         ? ''
         : asTrimmedString(originRaw, LIMITS.origin);
+
+    const fuente = optionalString(body.fuente, LIMITS.fuente);
+    const entrada = optionalString(body.entrada, LIMITS.entrada);
 
     if (!nombre || !email || !negocio || !servicio) {
       return jsonError('Faltan campos obligatorios o son inválidos', 400);
@@ -100,11 +111,15 @@ export const POST: APIRoute = async ({ request }) => {
       servicio: escapeHtml(servicio),
       mensaje: mensaje ? escapeHtml(mensaje) : '',
       origin: originTrimmed ? escapeHtml(originTrimmed) : '',
+      fuente: escapeHtml(fuente),
+      entrada: escapeHtml(entrada),
     };
 
     const originLabel = safe.origin ? ` [${safe.origin}]` : '';
 
-    await resend.emails.send({
+    // Resend no lanza si falla: devuelve `error`. Sin esta comprobación, el visitante veía
+    // «Mensaje enviado» aunque el email no hubiera salido.
+    const sent = await resend.emails.send({
       from: 'RimoByte <no-reply@rimobyte.com>',
       to: 'info@rimobyte.com',
       replyTo: email,
@@ -112,6 +127,7 @@ export const POST: APIRoute = async ({ request }) => {
       html: `
         <h2 style="font-family:sans-serif">Nuevo mensaje de contacto</h2>
         ${safe.origin ? `<p><strong>Origen:</strong> ${safe.origin}</p>` : ''}
+        ${safe.fuente ? `<p><strong>Llegó desde:</strong> ${safe.fuente}${safe.entrada ? ` (entró por ${safe.entrada})` : ''}</p>` : ''}
         <p><strong>Nombre:</strong> ${safe.nombre}</p>
         <p><strong>Email:</strong> <a href="mailto:${safe.email}">${safe.email}</a></p>
         <p><strong>Tipo de negocio:</strong> ${safe.negocio}</p>
@@ -119,6 +135,11 @@ export const POST: APIRoute = async ({ request }) => {
         ${safe.mensaje ? `<p><strong>Mensaje:</strong> ${safe.mensaje}</p>` : ''}
       `,
     });
+
+    if (sent.error) {
+      console.error('Error Resend:', sent.error);
+      return jsonError('Error al enviar el mensaje', 502);
+    }
 
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers: JSON_HEADERS });
   } catch (error) {

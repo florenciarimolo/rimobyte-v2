@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import interLatinUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import Analytics from '@vercel/analytics/astro';
 import CookieBanner from '../components/ui/CookieBanner.astro';
 import PageLoader from '../components/ui/PageLoader.astro';
 import { resolveOgImage } from '../lib/og/url';
@@ -197,8 +198,12 @@ const structuredData = isPersonalPage ? personBusinessSchema : websiteSchema;
   <slot />
   <CookieBanner />
 
+  <Analytics />
   <script>
     import '../scripts/site.ts';
+    import { initConversionTracking, recordFirstTouch } from '../scripts/attribution.ts';
+    recordFirstTouch();
+    initConversionTracking();
   </script>
   <script>
     const io = new IntersectionObserver(
