@@ -7,3 +7,8 @@ export function publicProfileUrls(): string[] {
   ];
   return raw.filter((u): u is string => typeof u === 'string' && u.trim().length > 0).map((u) => u.trim());
 }
+
+/** WhatsApp con mensaje predefinido: el cliente no empieza en blanco y se sabe que viene de la web. */
+export const WHATSAPP_URL = `https://wa.me/34684713743?text=${encodeURIComponent(
+  'Hola Flor, vengo de rimobyte.com y quiero hablar de mi web.',
+)}`;

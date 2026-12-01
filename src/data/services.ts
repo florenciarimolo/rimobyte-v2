@@ -129,7 +129,7 @@ export const services: Service[] = [
         highlight:
           'Web desde cero con SEO local — hoy aparece la primera en Google en su área y tiene toda la agenda llena.',
         testimonialQuote:
-          'Gracias a eso he captado muchísimas clientas y tengo toda la agenda llena.',
+          'Me hizo mi página web de uñas, gracias a eso he captado muchísimas clientas y tengo toda la agenda llena.',
       },
       {
         slug: 'ariadna-vilalta',

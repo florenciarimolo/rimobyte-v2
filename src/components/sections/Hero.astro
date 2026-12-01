@@ -6,12 +6,21 @@ import { projectCount } from '../../data/projects';
 import { fetchPlaceAggregate } from '../../lib/google-reviews';
 
 const placeAgg = await fetchPlaceAggregate();
-const reviewCount = placeAgg?.reviewCount ?? 10;
+/** Graduación en 2019 (ver `sobreMiTimeline`); se recalcula en cada build. */
+const yearsExperience = new Date().getFullYear() - 2019;
+
+/** Nota y número reales de Google Places; sin datos, no se inventan cifras. */
+const reviewsStat = placeAgg
+  ? {
+      value: `${placeAgg.ratingValue.toLocaleString('es-ES', { maximumFractionDigits: 1 })}★`,
+      label: `${placeAgg.reviewCount} reseñas Google`,
+    }
+  : { value: '★', label: 'Reseñas en Google' };
 
 const heroStats = [
   { value: String(projectCount), label: 'Negocios online' },
-  { value: '5★', label: `${reviewCount} reseñas Google` },
-  { value: '7', label: 'Años de experiencia' },
+  reviewsStat,
+  { value: String(yearsExperience), label: 'Años de experiencia' },
   { value: '100%', label: 'Propiedad del cliente' },
 ];
 ---

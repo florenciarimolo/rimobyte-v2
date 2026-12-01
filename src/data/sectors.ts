@@ -455,7 +455,7 @@ export const sectors: Sector[] = [
       result: 'Hoy aparece la primera en Google en su área y tiene',
       resultEm: 'toda la agenda llena.',
       testimonialQuote:
-        'Gracias a la web he captado muchísimas clientas nuevas y tengo toda la agenda llena.',
+        'Me hizo mi página web de uñas, gracias a eso he captado muchísimas clientas y tengo toda la agenda llena.',
       author: 'Lucía Martínez Reinoso',
     },
     caseHighlight: {
@@ -470,7 +470,7 @@ export const sectors: Sector[] = [
         { value: '0 → 1', label: 'De invisible a referencia', gradient: true },
       ],
       quote:
-        'Gracias a la web he captado muchísimas clientas nuevas y tengo toda la agenda llena.',
+        'Me hizo mi página web de uñas, gracias a eso he captado muchísimas clientas y tengo toda la agenda llena.',
       quoteAuthor: 'Lucía Martínez · lucianailsart.com',
       ctaLabel: 'Leer el caso completo',
     },

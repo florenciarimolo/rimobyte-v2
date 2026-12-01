@@ -1,4 +1,5 @@
 ---
+import { WHATSAPP_URL } from '../../lib/site';
 import Icon from './Icon.astro';
 
 const links = [
@@ -9,7 +10,7 @@ const links = [
     external: false,
   },
   {
-    href: 'https://wa.me/34684713743',
+    href: WHATSAPP_URL,
     label: 'Hablemos por WhatsApp',
     icon: 'whatsapp' as const,
     external: true,

@@ -124,7 +124,7 @@ Caption: la idea del artículo [¿Necesito una web si ya tengo Instagram?](https
 CTA: enlace en bio. Hashtags: `#paginaweb` `#negociolocal` `#seo` `#autonomos` `#rimobyte`.
 
 **Miércoles — Prueba.** Post único.  
-Titular: «Gracias a la web tengo la agenda llena.»  
+Titular: «Tengo toda la agenda llena.» (fragmento literal de su reseña; la frase completa va en el caption).  
 Subtítulo: Lucía · manicura en Esparreguera. Antes: invisible en Google. Después: primera en su zona.  
 Caption: caso [Lucía Nails Art](https://rimobyte.com/proyectos/lucia-nails-art/), sin inventar métricas que no estén en la ficha.  
 CTA: «Cuéntame tu caso» por mensaje. La web, en la biografía.

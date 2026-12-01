@@ -1,5 +1,5 @@
 ---
-title: "Freelance mantenimiento WordPress desde 50€/mes · RimoByte"
+title: "Freelance mantenimiento WordPress desde 50€/mes"
 description: "Contrata freelance mantenimiento WordPress: actualizaciones, copias y soporte directo. Desde 50€/mes sin permanencia. Pide presupuesto."
 date: 2026-09-22
 type: guia

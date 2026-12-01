@@ -670,7 +670,7 @@ export const projects: Project[] = [
     stackLabel: 'WordPress',
     testimonial: {
       quote:
-        'Gracias a la web he captado muchísimas clientas nuevas y tengo toda la agenda llena.',
+        'Me hizo mi página web de uñas, gracias a eso he captado muchísimas clientas y tengo toda la agenda llena.',
       quoteHighlight: 'toda la agenda llena',
       author: 'Lucía Martínez',
       role: 'Lucía Nails Art · lucianailsart.com',

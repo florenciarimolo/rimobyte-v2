@@ -6,7 +6,7 @@ import { featuredTestimonial, testimonialCards } from '../../data/homeTestimonia
 import { fetchGoogleReviews } from '../../lib/google-reviews';
 
 const place = await fetchGoogleReviews(1);
-const totalReviews = place?.totalReviews ?? 10;
+const reviewsLinkLabel = place ? `Ver las ${place.totalReviews} reseñas` : 'Ver las reseñas en Google';
 const gbpUrl = import.meta.env.PUBLIC_GBP_URL?.trim();
 const googleMapsUrl =
   place?.googleMapsUrl ??
@@ -86,7 +86,7 @@ const featuredQuote = renderFeaturedQuote();
       target="_blank"
       rel="noopener noreferrer"
     >
-      Ver las {totalReviews} reseñas →
+      {reviewsLinkLabel} →
     </a>
   </SiteWrap>
 </section>
