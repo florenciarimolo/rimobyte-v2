@@ -8,7 +8,7 @@
  *   pnpm instagram:daily -- --date=2026-09-30
  *   pnpm instagram:daily -- --force
  *
- * Env: RESEND_API_KEY, SEO_REPORT_TO | INSTAGRAM_NOTIFY_TO
+ * Env: SMTP_USER, SMTP_PASS, SEO_REPORT_TO | INSTAGRAM_NOTIFY_TO
  *      CANVA_TOKEN_KEY — descifra content/canva-auth.enc.json (ver `pnpm canva:auth`);
  *      solo hace falta si el post del día aún no tiene canvaUrl.
  *      CANVA_ACCESS_TOKEN — alternativa para pruebas locales con un token ya emitido.
@@ -16,7 +16,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Resend } from 'resend';
+import { sendMail } from '../src/lib/mailer.mjs';
 import { getCanvaAccessToken } from './canva-oauth.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -224,14 +224,11 @@ async function createCanvaDesign(post) {
 }
 
 async function sendEmail(post, { designError = '' } = {}) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (!apiKey) throw new Error('Falta RESEND_API_KEY');
   const to =
     process.env.INSTAGRAM_NOTIFY_TO?.trim() ||
     process.env.SEO_REPORT_TO?.trim() ||
     'florenciarimolo.dev@gmail.com';
 
-  const resend = new Resend(apiKey);
   const captionHtml = escapeHtml(post.caption).replace(/\n/g, '<br />');
   const designBlock = post.canvaUrl
     ? `<p style="font-family:sans-serif">
@@ -240,8 +237,7 @@ async function sendEmail(post, { designError = '' } = {}) {
       <p style="font-family:sans-serif;color:#666;font-size:0.9rem">Exporta en PNG y súbelo a instagram.com/rimobyte. El texto de abajo es el caption.</p>`
     : `<p style="font-family:sans-serif;color:#8a1c4a">Canva no ha creado el diseño: ${escapeHtml(designError)}</p>
       <p style="font-family:sans-serif;color:#666;font-size:0.9rem">El caption ya lo puedes publicar. El diseño no se reintenta solo: créalo a mano o con tu automatización y guarda el enlace en canvaUrl.</p>`;
-  const result = await resend.emails.send({
-    from: 'RimoByte <no-reply@rimobyte.com>',
+  const result = await sendMail({
     to,
     subject: `Instagram ${post.date}: ${post.title}`,
     html: `
@@ -254,8 +250,7 @@ async function sendEmail(post, { designError = '' } = {}) {
     `,
   });
 
-  if (result.error) throw new Error(`Resend: ${result.error.message}`);
-  console.log(`Email enviado a ${to} (id: ${result.data?.id ?? '—'})`);
+  console.log(`Email enviado a ${to} (id: ${result.messageId})`);
 }
 
 async function main() {

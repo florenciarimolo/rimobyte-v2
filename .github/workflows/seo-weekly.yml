@@ -66,7 +66,8 @@ jobs:
 
       - name: Enviar email (tras push, enlace GitHub válido)
         env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
           SEO_REPORT_TO: ${{ secrets.SEO_REPORT_TO }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node scripts/seo-weekly-report.mjs --email-only

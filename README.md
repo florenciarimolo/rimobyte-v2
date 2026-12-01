@@ -44,7 +44,7 @@ Crear un `.env` en la raíz (no commitear). Variables usadas en runtime:
 
 | Variable | Uso |
 | :------- | :-- |
-| `RESEND_API_KEY` | Envío de emails (`/api/contact`) |
+| `SMTP_USER` / `SMTP_PASS` | Buzón de Hostinger que envía los emails (`/api/contact`, `src/lib/mailer.mjs`) |
 | `RECAPTCHA_SITE_KEY` | reCAPTCHA v3 (formulario de contacto) |
 | `RECAPTCHA_SECRET_KEY` | Verificación servidor en `/api/contact` |
 | `GOOGLE_PLACES_API_KEY` | Reseñas de Google (`src/lib/google-reviews.ts`) |

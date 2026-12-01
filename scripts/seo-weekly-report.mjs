@@ -9,7 +9,7 @@
  *   pnpm seo:report -- --no-commit    # no-op local (el commit lo hace Actions)
  *
  * Env: GOOGLE_APPLICATION_CREDENTIALS | GSC_SERVICE_ACCOUNT_JSON,
- *      GSC_SITE_URL, PSI_API_KEY, RESEND_API_KEY, SEO_REPORT_TO
+ *      GSC_SITE_URL, PSI_API_KEY, SMTP_USER, SMTP_PASS, SEO_REPORT_TO
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -17,7 +17,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { google } from 'googleapis';
-import { Resend } from 'resend';
+import { sendMail } from '../src/lib/mailer.mjs';
 import { findTopicOverlap, isGenericTopic, readCoverageFromDisk } from './blog-topics.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1001,9 +1001,7 @@ function githubReportUrl(filename) {
 }
 
 async function sendEmail({ reportDate, markdown, githubUrl, subjectExtra = '' }) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
   const to = envOrDefault('SEO_REPORT_TO', 'florenciarimolo.dev@gmail.com');
-  if (!apiKey) throw new Error('Falta RESEND_API_KEY');
 
   // Extraer resumen mínimo del markdown si no tenemos objeto report completo
   const kpiMatch = markdown.match(/\*\*Periodo actual:\*\* (.+)/);
@@ -1024,10 +1022,8 @@ async function sendEmail({ reportDate, markdown, githubUrl, subjectExtra = '' })
     .map(([, priority, title]) => `<li><strong>[${priority}]</strong> ${escapeHtml(title)}</li>`)
     .join('');
 
-  const resend = new Resend(apiKey);
   const filename = `seo-${reportDate}.md`;
-  const result = await resend.emails.send({
-    from: 'RimoByte <no-reply@rimobyte.com>',
+  return sendMail({
     to,
     subject: `Informe SEO semanal ${reportDate} — rimobyte.com${subjectExtra}`,
     html: `
@@ -1047,21 +1043,12 @@ async function sendEmail({ reportDate, markdown, githubUrl, subjectExtra = '' })
       },
     ],
   });
-  if (result.error) {
-    throw new Error(`Resend: ${result.error.message}`);
-  }
-  return result.data;
 }
 
 async function sendEmailFromReport(report, markdown, githubUrl) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
   const to = envOrDefault('SEO_REPORT_TO', 'florenciarimolo.dev@gmail.com');
-  if (!apiKey) throw new Error('Falta RESEND_API_KEY');
-
-  const resend = new Resend(apiKey);
   const filename = `seo-${report.reportDate}.md`;
-  const result = await resend.emails.send({
-    from: 'RimoByte <no-reply@rimobyte.com>',
+  return sendMail({
     to,
     subject: `Informe SEO semanal ${report.reportDate} — rimobyte.com`,
     html: buildEmailHtml(report, githubUrl),
@@ -1072,10 +1059,6 @@ async function sendEmailFromReport(report, markdown, githubUrl) {
       },
     ],
   });
-  if (result.error) {
-    throw new Error(`Resend: ${result.error.message}`);
-  }
-  return result.data;
 }
 
 async function runEmailOnly() {

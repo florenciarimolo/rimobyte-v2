@@ -14,6 +14,7 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { findTopicOverlap, isGenericTopic, readCoverageFromDisk } from './blog-topics.mjs';
+import { mailConfigured } from '../src/lib/mailer.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -192,8 +193,8 @@ function getPreviewUrl(prNumber) {
 }
 
 function sendBlogEmail({ post, pr, previewUrl, reminder, overlap }) {
-  if (!process.env.RESEND_API_KEY?.trim()) {
-    console.warn('RESEND_API_KEY no configurada; no se envía email.');
+  if (!mailConfigured()) {
+    console.warn('SMTP_USER/SMTP_PASS no configurados; no se envía email.');
     return;
   }
 

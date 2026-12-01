@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { Resend } from 'resend';
+import { sendMail } from '../../lib/mailer.mjs';
 import { verifyRecaptchaToken } from '../../lib/recaptcha';
 
 export const prerender = false;
@@ -7,7 +7,13 @@ export const prerender = false;
 const recaptchaSecret = import.meta.env.RECAPTCHA_SECRET_KEY?.trim();
 const recaptchaSiteKey = import.meta.env.RECAPTCHA_SITE_KEY?.trim();
 
-const resend = new Resend(import.meta.env.RESEND_API_KEY);
+const mailEnv = {
+  SMTP_HOST: import.meta.env.SMTP_HOST,
+  SMTP_PORT: import.meta.env.SMTP_PORT,
+  SMTP_USER: import.meta.env.SMTP_USER,
+  SMTP_PASS: import.meta.env.SMTP_PASS,
+  MAIL_FROM: import.meta.env.MAIL_FROM,
+};
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' } as const;
 
@@ -117,33 +123,30 @@ export const POST: APIRoute = async ({ request }) => {
 
     const originLabel = safe.origin ? ` [${safe.origin}]` : '';
 
-    // Resend no lanza si falla: devuelve `error`. Sin esta comprobación, el visitante veía
-    // «Mensaje enviado» aunque el email no hubiera salido.
-    const sent = await resend.emails.send({
-      from: 'RimoByte <no-reply@rimobyte.com>',
-      to: 'info@rimobyte.com',
-      replyTo: email,
-      subject: `Nuevo contacto${originLabel}: ${nombre} — ${servicio}`,
-      html: `
-        <h2 style="font-family:sans-serif">Nuevo mensaje de contacto</h2>
-        ${safe.origin ? `<p><strong>Origen:</strong> ${safe.origin}</p>` : ''}
-        ${safe.fuente ? `<p><strong>Llegó desde:</strong> ${safe.fuente}${safe.entrada ? ` (entró por ${safe.entrada})` : ''}</p>` : ''}
-        <p><strong>Nombre:</strong> ${safe.nombre}</p>
-        <p><strong>Email:</strong> <a href="mailto:${safe.email}">${safe.email}</a></p>
-        <p><strong>Tipo de negocio:</strong> ${safe.negocio}</p>
-        <p><strong>Qué necesita:</strong> ${safe.servicio}</p>
-        ${safe.mensaje ? `<p><strong>Mensaje:</strong> ${safe.mensaje}</p>` : ''}
-      `,
-    });
-
-    if (sent.error) {
-      console.error('Error Resend:', sent.error);
-      return jsonError('Error al enviar el mensaje', 502);
-    }
+    // sendMail lanza si el servidor SMTP rechaza el envío: el catch responde con error
+    // y el visitante no ve «Mensaje enviado» si el email no ha salido.
+    await sendMail(
+      {
+        to: 'info@rimobyte.com',
+        replyTo: email,
+        subject: `Nuevo contacto${originLabel}: ${nombre} — ${servicio}`,
+        html: `
+          <h2 style="font-family:sans-serif">Nuevo mensaje de contacto</h2>
+          ${safe.origin ? `<p><strong>Origen:</strong> ${safe.origin}</p>` : ''}
+          ${safe.fuente ? `<p><strong>Llegó desde:</strong> ${safe.fuente}${safe.entrada ? ` (entró por ${safe.entrada})` : ''}</p>` : ''}
+          <p><strong>Nombre:</strong> ${safe.nombre}</p>
+          <p><strong>Email:</strong> <a href="mailto:${safe.email}">${safe.email}</a></p>
+          <p><strong>Tipo de negocio:</strong> ${safe.negocio}</p>
+          <p><strong>Qué necesita:</strong> ${safe.servicio}</p>
+          ${safe.mensaje ? `<p><strong>Mensaje:</strong> ${safe.mensaje}</p>` : ''}
+        `,
+      },
+      mailEnv,
+    );
 
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers: JSON_HEADERS });
   } catch (error) {
-    console.error('Error Resend:', error);
+    console.error('Error SMTP:', error);
     return jsonError('Error al enviar el mensaje', 500);
   }
 };

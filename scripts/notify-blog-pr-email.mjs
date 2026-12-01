@@ -3,14 +3,14 @@
  * Email de aviso: PR de artículo de blog listo para revisar + URL preview Vercel.
  *
  * Env:
- *   RESEND_API_KEY
+ *   SMTP_USER, SMTP_PASS (ver src/lib/mailer.mjs)
  *   BLOG_NOTIFY_TO | SEO_REPORT_TO (destinatario)
  *   PR_URL, POST_SLUG, POST_TITLE (opcional), SCHEDULED_DATE (opcional)
  *   PREVIEW_URL (base del deployment Vercel, sin path)
  *   BLOG_EMAIL_KIND=review|reminder|overlap (default review)
  *   OVERLAP_SLUG, OVERLAP_TITLE, OVERLAP_TOPICS (solo overlap)
  */
-import { Resend } from 'resend';
+import { sendMail } from '../src/lib/mailer.mjs';
 
 function escapeHtml(value) {
   return value
@@ -27,9 +27,6 @@ function env(name, fallback = '') {
 }
 
 async function main() {
-  const apiKey = env('RESEND_API_KEY');
-  if (!apiKey) throw new Error('Falta RESEND_API_KEY');
-
   const to = env('BLOG_NOTIFY_TO', env('SEO_REPORT_TO', 'florenciarimolo.dev@gmail.com'));
   const prUrl = env('PR_URL');
   const slug = env('POST_SLUG');
@@ -48,9 +45,7 @@ async function main() {
     const otherTitle = env('OVERLAP_TITLE', env('OVERLAP_SLUG'));
     const topics = env('OVERLAP_TOPICS');
     const generic = !otherTitle;
-    const resend = new Resend(apiKey);
-    const result = await resend.emails.send({
-      from: 'RimoByte <no-reply@rimobyte.com>',
+    const result = await sendMail({
       to,
       subject: `Artículo descartado: ${title}`,
       html: generic
@@ -62,8 +57,7 @@ async function main() {
         <p style="font-family:sans-serif;color:#444"><strong>${escapeHtml(title)}</strong> (${escapeHtml(scheduled || 'sin fecha')}) cubre el mismo tema${topics ? ` (${escapeHtml(topics)})` : ''} que <strong>${escapeHtml(otherTitle)}</strong>.</p>
         <p style="font-family:sans-serif;color:#444">Queda descartado en el calendario. No hay PR nuevo y el cron pasa al siguiente pendiente.</p>`,
     });
-    if (result.error) throw new Error(`Resend: ${result.error.message}`);
-    console.log(`Email de solape enviado a ${to} (id: ${result.data?.id ?? '—'})`);
+    console.log(`Email de solape enviado a ${to} (id: ${result.messageId})`);
     return;
   }
 
@@ -71,7 +65,6 @@ async function main() {
     ? `${previewBase.replace(/\/$/, '')}/blog/${slug}/`
     : null;
 
-  const resend = new Resend(apiKey);
   const subject = isReminder
     ? `Recordatorio: revisar artículo de blog — ${title}`
     : `Revisar artículo de blog: ${title}`;
@@ -95,8 +88,7 @@ async function main() {
     ? `<p style="font-family:sans-serif;color:#444">La fecha de publicación programada ya llegó (o pasó). El PR sigue abierto — cuando puedas, revísalo y haz merge.</p>`
     : `<p style="font-family:sans-serif;color:#444">${escapeHtml(title)}</p>`;
 
-  const result = await resend.emails.send({
-    from: 'RimoByte <no-reply@rimobyte.com>',
+  const result = await sendMail({
     to,
     subject,
     html: `
@@ -117,11 +109,7 @@ async function main() {
     `,
   });
 
-  if (result.error) {
-    throw new Error(`Resend: ${result.error.message}`);
-  }
-
-  console.log(`Email enviado a ${to} (id: ${result.data?.id ?? '—'})`);
+  console.log(`Email enviado a ${to} (id: ${result.messageId})`);
   if (articleUrl) console.log(`Preview artículo: ${articleUrl}`);
 }
 

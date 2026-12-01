@@ -41,7 +41,8 @@ jobs:
 
       - name: Crear diseño si falta y enviar el caption
         env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
           SEO_REPORT_TO: ${{ secrets.SEO_REPORT_TO }}
           INSTAGRAM_NOTIFY_TO: ${{ secrets.INSTAGRAM_NOTIFY_TO }}
           CANVA_TOKEN_KEY: ${{ secrets.CANVA_TOKEN_KEY }}

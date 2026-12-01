@@ -86,7 +86,8 @@ En estilos inline de React (`style={{ color: 'var(--color-blue)' }}`) sí usa `v
 
 | Variable | Uso |
 |----------|-----|
-| `RESEND_API_KEY` | Envío de emails en `src/pages/api/contact.ts` y en `pnpm seo:report` |
+| `SMTP_USER` / `SMTP_PASS` | Buzón de Hostinger que envía los emails (`src/lib/mailer.mjs`): formulario `/api/contact` y scripts (`seo:report`, avisos de blog e Instagram) |
+| `SMTP_HOST` / `SMTP_PORT` / `MAIL_FROM` | (Opcionales) Por defecto `smtp.hostinger.com`, `465` y `RimoByte <SMTP_USER>` |
 | `RECAPTCHA_SITE_KEY` | Clave pública reCAPTCHA v3 (formulario de contacto) |
 | `RECAPTCHA_SECRET_KEY` | Verificación servidor en `/api/contact` |
 | `GOOGLE_PLACES_API_KEY` | Reseñas en la home + **aggregateRating** JSON-LD en `/` y `/sobre-mi/` (`src/lib/google-reviews.ts`) |

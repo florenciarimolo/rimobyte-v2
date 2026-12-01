@@ -48,7 +48,8 @@ jobs:
       - name: Crear borrador, recordatorio o skip
         env:
           GH_TOKEN: ${{ github.token }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
           BLOG_NOTIFY_TO: ${{ secrets.BLOG_NOTIFY_TO }}
           SEO_REPORT_TO: ${{ secrets.SEO_REPORT_TO }}
           GITHUB_REPOSITORY: ${{ github.repository }}

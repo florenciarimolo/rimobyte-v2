@@ -209,7 +209,7 @@ Para añadir posts futuros, edita `content/blog-calendar.json` (campos `intro`, 
 Cuando se **abre** un PR cuya rama empieza por `blog/`, el workflow [`blog-pr-preview-notify.yml`](../.github/workflows/blog-pr-preview-notify.yml):
 
 1. Espera a que Vercel termine el deployment de preview (hasta 10 min).
-2. Te envía un email vía **Resend** (mismo sistema que el informe SEO semanal).
+2. Te envía un email por el **SMTP de Hostinger** (mismo sistema que el informe SEO semanal).
 
 El email incluye:
 
@@ -221,7 +221,7 @@ El email incluye:
 
 | Secret | Uso |
 |--------|-----|
-| `RESEND_API_KEY` | Ya lo usas para SEO semanal |
+| `SMTP_USER` / `SMTP_PASS` | Buzón de Hostinger que envía (los mismos que el SEO semanal) |
 | `SEO_REPORT_TO` | Destinatario (p. ej. tu Gmail) |
 | `BLOG_NOTIFY_TO` | (Opcional) Si quieres otro email solo para blog |
 
@@ -245,7 +245,7 @@ Cada día hacia las 05:17 UTC (07:17 en España con horario de verano; GitHub pu
 | `pnpm instagram:daily -- --date=2026-09-30` | Fuerza una fecha del calendario |
 | `pnpm instagram:daily -- --force` | Reenvía aunque ese día ya se haya avisado |
 
-El email usa `RESEND_API_KEY` y `INSTAGRAM_NOTIFY_TO` (si no está, `SEO_REPORT_TO`). Crear un diseño nuevo usa el acceso a Canva (abajo). Los posts que ya traen `canvaUrl` no lo necesitan.
+El email usa `SMTP_USER`/`SMTP_PASS` e `INSTAGRAM_NOTIFY_TO` (si no está, `SEO_REPORT_TO`). Crear un diseño nuevo usa el acceso a Canva (abajo). Los posts que ya traen `canvaUrl` no lo necesitan.
 
 #### Acceso a Canva (refresh token)
 
@@ -272,7 +272,7 @@ Para alargar el calendario, añade un objeto en `posts` con `date`, `slot`, `tit
 **Comando:** `pnpm seo:report`  
 **Script:** [`scripts/seo-weekly-report.mjs`](../scripts/seo-weekly-report.mjs)  
 **Workflow:** [`.github/workflows/seo-weekly.yml`](../.github/workflows/seo-weekly.yml)  
-**Salida:** [`docs/reports/seo-YYYY-MM-DD.md`](reports/) + email vía Resend
+**Salida:** [`docs/reports/seo-YYYY-MM-DD.md`](reports/) + email por SMTP (Hostinger)
 
 ### Objetivo
 
@@ -300,7 +300,7 @@ Detectar oportunidades de **captación de clientes** (visibilidad comercial, CTR
 | Credenciales GSC | `GOOGLE_APPLICATION_CREDENTIALS` (ruta al JSON) | `GSC_SERVICE_ACCOUNT_JSON` (contenido JSON) |
 | Propiedad | `GSC_SITE_URL` | `GSC_SITE_URL` |
 | PageSpeed | `PSI_API_KEY` | `PSI_API_KEY` |
-| Email | `RESEND_API_KEY` | `RESEND_API_KEY` |
+| Email (SMTP Hostinger) | `SMTP_USER`, `SMTP_PASS` | `SMTP_USER`, `SMTP_PASS` |
 | Destinatario | `SEO_REPORT_TO` (default: `florenciarimolo.dev@gmail.com`) | `SEO_REPORT_TO` |
 
 **No** configurar estas variables en Vercel: el informe no corre en el sitio desplegado.
