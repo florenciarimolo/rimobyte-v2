@@ -1,6 +1,7 @@
 ---
 import { WHATSAPP_URL } from '../../../lib/site';
 import Icon from '../../ui/Icon.astro';
+import { BOOKING_URL } from '../../../lib/site';
 
 const linkedInUrl =
   import.meta.env.PUBLIC_LINKEDIN_URL?.trim() || 'https://www.linkedin.com/in/florencia-rimolofigueira';
@@ -17,6 +18,22 @@ const linkedInPath = (() => {
   <div class="contact-v6-aside__card glass-card">
     <h2>Otras formas de contacto</h2>
     <div class="contact-v6-channels">
+      {
+        BOOKING_URL && (
+          <a href={BOOKING_URL} class="contact-v6-channel" target="_blank" rel="noopener noreferrer" data-booking-link>
+            <span class="contact-v6-channel__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+              </svg>
+            </span>
+            <span class="contact-v6-channel__info">
+              <span class="contact-v6-channel__label">Reservar llamada</span>
+              <span class="contact-v6-channel__value">30 min · gratis</span>
+            </span>
+          </a>
+        )
+      }
       <a href="mailto:info@rimobyte.com" class="contact-v6-channel">
         <span class="contact-v6-channel__icon" aria-hidden="true">
           <Icon name="mail" class="[&_svg]:size-[18px]" />
@@ -57,6 +74,10 @@ const linkedInPath = (() => {
       <div class="contact-v6-meta__item">
         <span class="contact-v6-meta__label">Base</span>
         <span class="contact-v6-meta__value">Barcelona, ES</span>
+      </div>
+      <div class="contact-v6-meta__item">
+        <span class="contact-v6-meta__label">Primera llamada</span>
+        <span class="contact-v6-meta__value">30 min · gratis</span>
       </div>
       <div class="contact-v6-meta__item">
         <span class="contact-v6-meta__label">Respuesta</span>

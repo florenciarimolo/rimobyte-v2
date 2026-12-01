@@ -11,6 +11,7 @@ import ProyectosRelacionadosServicio from '../../components/sections/servicios/P
 import PrecioDetalleServicio from '../../components/sections/servicios/PrecioDetalleServicio.astro';
 import FAQ from '../../components/sections/FAQ.astro';
 import CTAServicio from '../../components/sections/servicios/CTAServicio.astro';
+import ZonaServicio from '../../components/sections/servicios/ZonaServicio.astro';
 import { services } from '../../data/services';
 import { getServiceDetail, serviceDetailSlugs } from '../../data/serviceDetails';
 import { serviceProcessSteps } from '../../data/servicesHub';
@@ -44,7 +45,10 @@ const serviceLdGraph = {
       '@type': 'Service',
       name: service.seo.title.split('·')[0]?.trim() ?? service.name,
       provider: { '@type': 'Person', name: 'Flor Rímolo', url: 'https://rimobyte.com/' },
-      areaServed: { '@type': 'Country', name: 'España' },
+      areaServed: [
+        ...(detail.localArea?.zones ?? []).map((name) => ({ '@type': 'AdministrativeArea', name })),
+        { '@type': 'Country', name: 'España' },
+      ],
       description: service.seo.description,
       offers: {
         '@type': 'Offer',
@@ -81,6 +85,7 @@ const serviceLdGraph = {
     <HeroServicioV6 service={service} detail={detail} />
     <IncludesServicio detail={detail} />
     <EncajeServicio fit={detail.fit} />
+    {detail.localArea && <ZonaServicio area={detail.localArea} />}
     <ProcesoServicio
       title={detail.processIntro.title}
       titleEm={detail.processIntro.titleEm}

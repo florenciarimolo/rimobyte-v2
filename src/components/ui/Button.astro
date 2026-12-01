@@ -6,8 +6,18 @@ interface Props {
   type?: 'button' | 'submit';
   block?: boolean;
   external?: boolean;
+  /** Atributos `data-*` (p. ej. `data-booking-link` para la analítica). */
+  [key: `data-${string}`]: string | boolean | undefined;
 }
-const { href, variant = 'primary', class: cls = '', type = 'button', block = false, external = false } = Astro.props;
+const {
+  href,
+  variant = 'primary',
+  class: cls = '',
+  type = 'button',
+  block = false,
+  external = false,
+  ...dataAttrs
+} = Astro.props;
 
 const variantClass = {
   primary: 'btn btn-primary',
@@ -24,9 +34,10 @@ const classes = [variantClass, block && 'btn--block', cls].filter(Boolean);
       class:list={classes}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
+      {...dataAttrs}
     >
       <slot />
     </a>
   )
-  : <button type={type} class:list={classes}><slot /></button>
+  : <button type={type} class:list={classes} {...dataAttrs}><slot /></button>
 }

@@ -82,6 +82,14 @@ export interface ServiceDetailContent {
   ctaTitle: string;
   ctaTitleEm: string;
   hubIdealFor: string[];
+  /** Sección «Zona» + `areaServed` en el schema. Solo donde hay búsquedas locales reales. */
+  localArea?: {
+    title: string;
+    titleEm: string;
+    text: string;
+    /** Comarcas; también van al JSON-LD como AdministrativeArea. */
+    zones: string[];
+  };
   hubFeatured?: boolean;
   hubTag?: string;
   anchorId: string;
@@ -336,6 +344,13 @@ export const serviceDetailBySlug: Record<string, ServiceDetailContent> = {
   },
   'mantenimiento-web': {
     anchorId: 'mantenimiento',
+    // Search Console: «mantenimiento wordpress mollet» y «… mataró» en posición ~2 (dic. 2026).
+    localArea: {
+      title: 'Mantenimiento WordPress en Barcelona',
+      titleEm: 'y alrededores.',
+      text: 'Trabajo desde Badalona, así que Barcelona, Mollet, Granollers o Mataró me quedan cerca. El mantenimiento se hace en remoto, así que da igual dónde esté tu negocio: hablas conmigo por email o WhatsApp, en castellano o en catalán.',
+      zones: ['Barcelonès', 'Vallès Oriental', 'Vallès Occidental', 'Maresme', 'Baix Llobregat'],
+    },
     heroPills: ['Mantenimiento', 'WordPress · Sin permanencia'],
     heroLede:
       'Tu web actualizada, segura y rápida sin que tengas que pensar en plugins, copias de seguridad ni actualizaciones que rompen cosas.',

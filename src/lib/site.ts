@@ -12,3 +12,6 @@ export function publicProfileUrls(): string[] {
 export const WHATSAPP_URL = `https://wa.me/34684713743?text=${encodeURIComponent(
   'Hola Flor, vengo de rimobyte.com y quiero hablar de mi web.',
 )}`;
+
+/** Enlace de reserva (Cal.com, Calendly…) para la llamada gratuita de 30 min. Vacío = sin botón. */
+export const BOOKING_URL = import.meta.env.PUBLIC_BOOKING_URL?.trim() ?? '';

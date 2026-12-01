@@ -1,5 +1,5 @@
 ---
-import { WHATSAPP_URL } from '../../lib/site';
+import { BOOKING_URL, WHATSAPP_URL } from '../../lib/site';
 import Button from '../ui/Button.astro';
 import DarkCTA from '../ui/DarkCTA.astro';
 ---
@@ -22,5 +22,12 @@ import DarkCTA from '../ui/DarkCTA.astro';
     <Button href={WHATSAPP_URL} variant="ghost" external>
       WhatsApp · 684 713 743
     </Button>
+    {
+      BOOKING_URL && (
+        <Button href={BOOKING_URL} variant="ghost" external data-booking-link>
+          Reservar llamada gratis
+        </Button>
+      )
+    }
   </Fragment>
 </DarkCTA>

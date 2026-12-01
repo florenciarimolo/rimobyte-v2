@@ -418,9 +418,9 @@ export const services: Service[] = [
       cta: 'Consulta gratuita',
     },
     seo: {
-      title: 'Freelance mantenimiento WordPress · desde 50€/mes',
+      title: 'Mantenimiento WordPress en Barcelona · desde 50€/mes',
       description:
-        'Freelance mantenimiento WordPress en España: actualizaciones, copias, seguridad y soporte directo. Desde 50€/mes. Pide presupuesto cerrado.',
+        'Mantenimiento WordPress freelance desde Badalona para Barcelona, Vallès y Maresme: actualizaciones, copias, seguridad y soporte directo. Desde 50€/mes, sin permanencia.',
     },
   },
 ];

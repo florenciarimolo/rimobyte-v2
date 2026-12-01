@@ -94,6 +94,7 @@ En estilos inline de React (`style={{ color: 'var(--color-blue)' }}`) sí usa `v
 | `PUBLIC_INSTAGRAM_URL` | (Opcional) Perfil Instagram para `sameAs` en JSON-LD Person/LocalBusiness |
 | `PUBLIC_LINKEDIN_URL` | (Opcional) LinkedIn para `sameAs` |
 | `PUBLIC_GBP_URL` | (Opcional) Google Business Profile para `sameAs` |
+| `PUBLIC_BOOKING_URL` | (Opcional) Reserva de la llamada gratuita (Cal.com, Calendly…). Sin valor, no sale el botón |
 
 ### Informe SEO semanal (`pnpm seo:report`) — no van en Vercel
 

@@ -11,6 +11,7 @@ interface ImportMetaEnv {
   readonly RESEND_API_KEY?: string;
   readonly RECAPTCHA_SITE_KEY?: string;
   readonly RECAPTCHA_SECRET_KEY?: string;
+  readonly PUBLIC_BOOKING_URL?: string;
 }
 
 interface ImportMeta {
