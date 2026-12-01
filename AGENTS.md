@@ -109,7 +109,7 @@ Estas variables son para CI (GitHub Actions) y pruebas locales. **No** configura
 | `SEO_REPORT_TO` | Destinatario del informe SEO semanal y avisos de PR de blog (GitHub Actions) |
 | `BLOG_NOTIFY_TO` | (Opcional) Email solo para avisos de blog; si falta, usa `SEO_REPORT_TO` |
 | `INSTAGRAM_NOTIFY_TO` | (Opcional) Email del aviso diario de Instagram; si falta, usa `SEO_REPORT_TO` |
-| `CANVA_ACCESS_TOKEN` | (Opcional) Bearer de Canva para crear el diseño del día si el calendario aún no tiene enlace |
+| `CANVA_TOKEN_KEY` | Clave que descifra `content/canva-auth.enc.json` (refresh token de Canva). Se crea con `pnpm canva:auth` |
 
 Secrets equivalentes en GitHub → Settings → Secrets and variables → Actions. Detalle: [`docs/SCRIPTS.md`](docs/SCRIPTS.md).
 

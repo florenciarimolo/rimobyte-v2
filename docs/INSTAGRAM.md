@@ -200,7 +200,7 @@ Cada mañana a las 09:00 (hora peninsular en horario de verano) un workflow de G
 
 - Si ese día no es lunes, miércoles o viernes, no envía nada.
 - Si el diseño ya está en Canva, manda un email con el enlace y el caption.
-- Si el diseño no está, lo crea en Canva (hace falta el secret `CANVA_ACCESS_TOKEN`), guarda el enlace en el calendario y manda el mismo email.
+- Si el diseño no está, lo crea en Canva (hace falta el secret `CANVA_TOKEN_KEY`; ver «Acceso a Canva» en [SCRIPTS.md](SCRIPTS.md)), guarda el enlace en el calendario y manda el mismo email.
 
 El caption que hay que pegar en Instagram es el del email, no hace falta copiarlo de esta guía. Exporta el PNG desde Canva y publícalo en @rimobyte.
 

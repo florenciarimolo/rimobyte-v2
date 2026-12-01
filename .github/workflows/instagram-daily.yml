@@ -44,7 +44,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           SEO_REPORT_TO: ${{ secrets.SEO_REPORT_TO }}
           INSTAGRAM_NOTIFY_TO: ${{ secrets.INSTAGRAM_NOTIFY_TO }}
-          CANVA_ACCESS_TOKEN: ${{ secrets.CANVA_ACCESS_TOKEN }}
+          CANVA_TOKEN_KEY: ${{ secrets.CANVA_TOKEN_KEY }}
         run: |
           ARGS=""
           if [ -n "${{ inputs.date }}" ]; then
@@ -55,14 +55,22 @@ jobs:
           fi
           node scripts/instagram-daily.mjs $ARGS
 
-      - name: Guardar el enlace nuevo en el calendario
+      # always(): si Canva ya rotó el refresh token y algo falla después, el token nuevo
+      # tiene que llegar al repo igualmente o habría que volver a autorizar.
+      - name: Guardar el enlace nuevo y el token de Canva rotado
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content/instagram-queue.json
+          git add content/instagram-queue.json content/canva-auth.enc.json 2>/dev/null || git add content/instagram-queue.json
           if git diff --staged --quiet; then
             echo "Calendario sin cambios"
           else
             git commit -m "Instagram: diseño y aviso del día"
-            git push
+            for attempt in 1 2 3; do
+              git push && exit 0
+              git pull --rebase origin main
+            done
+            echo "::error title=Canva::No se pudo subir el token rotado; habrá que volver a ejecutar pnpm canva:auth."
+            exit 1
           fi

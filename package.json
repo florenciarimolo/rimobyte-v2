@@ -23,7 +23,8 @@
     "editorial:check": "node scripts/check-editorial-overlap.mjs",
     "blog:mark-published": "node scripts/mark-blog-published.mjs",
     "seo:report": "node scripts/seo-weekly-report.mjs",
-    "instagram:daily": "node scripts/instagram-daily.mjs"
+    "instagram:daily": "node scripts/instagram-daily.mjs",
+    "canva:auth": "node scripts/canva-auth.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^5.0.4",

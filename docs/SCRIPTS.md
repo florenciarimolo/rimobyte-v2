@@ -245,7 +245,25 @@ Cada día hacia las 05:17 UTC (07:17 en España con horario de verano; GitHub pu
 | `pnpm instagram:daily -- --date=2026-09-30` | Fuerza una fecha del calendario |
 | `pnpm instagram:daily -- --force` | Reenvía aunque ese día ya se haya avisado |
 
-El email usa `RESEND_API_KEY` y `INSTAGRAM_NOTIFY_TO` (si no está, `SEO_REPORT_TO`). Crear un diseño nuevo usa `CANVA_ACCESS_TOKEN`. Los posts que ya traen `canvaUrl` no lo necesitan.
+El email usa `RESEND_API_KEY` y `INSTAGRAM_NOTIFY_TO` (si no está, `SEO_REPORT_TO`). Crear un diseño nuevo usa el acceso a Canva (abajo). Los posts que ya traen `canvaUrl` no lo necesitan.
+
+#### Acceso a Canva (refresh token)
+
+Una sola vez, en tu ordenador:
+
+```bash
+pnpm canva:auth
+```
+
+Abre el navegador para autorizar con tu cuenta de Canva y luego:
+
+1. Guarda `{ client_id, refresh_token }` cifrado (AES-256-GCM) en `content/canva-auth.enc.json`.
+2. Guarda la clave en el secret `CANVA_TOKEN_KEY` con `gh secret set`. Con `-- --no-gh` la imprime para que la pongas tú.
+3. Commitea y sube `content/canva-auth.enc.json`.
+
+Cada vez que el workflow crea un diseño, pide un access token nuevo. Canva rota el refresh token, y el workflow guarda el nuevo cifrado y lo commitea junto con la cola. El paso de guardar corre siempre, aunque falle algo después. Si el token deja de valer (porque revocas el acceso o pasa mucho tiempo sin usarse), el workflow muestra un aviso en GitHub y hay que repetir `pnpm canva:auth`.
+
+El repo es público: el archivo solo es útil con la clave del secret, y los refresh tokens antiguos del historial ya no sirven.
 
 Para alargar el calendario, añade un objeto en `posts` con `date`, `slot`, `title`, `caption` y `brief`. Deja `canvaUrl` vacío si el workflow debe crear el diseño ese día.
 

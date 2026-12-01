@@ -9,12 +9,15 @@
  *   pnpm instagram:daily -- --force
  *
  * Env: RESEND_API_KEY, SEO_REPORT_TO | INSTAGRAM_NOTIFY_TO
- *      CANVA_ACCESS_TOKEN — solo si el post del día aún no tiene canvaUrl
+ *      CANVA_TOKEN_KEY — descifra content/canva-auth.enc.json (ver `pnpm canva:auth`);
+ *      solo hace falta si el post del día aún no tiene canvaUrl.
+ *      CANVA_ACCESS_TOKEN — alternativa para pruebas locales con un token ya emitido.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resend } from 'resend';
+import { getCanvaAccessToken } from './canva-oauth.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const queuePath = join(root, 'content/instagram-queue.json');
@@ -168,12 +171,7 @@ function designFromPayload(payload) {
 }
 
 async function createCanvaDesign(post) {
-  const token = process.env.CANVA_ACCESS_TOKEN?.trim();
-  if (!token) {
-    throw new Error(
-      `El post del ${post.date} no tiene diseño y falta CANVA_ACCESS_TOKEN para crearlo.`,
-    );
-  }
+  const token = await getCanvaAccessToken();
 
   const init = await mcpRequest(token, null, {
     jsonrpc: '2.0',
